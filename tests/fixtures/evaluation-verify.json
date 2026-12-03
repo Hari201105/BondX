@@ -1,0 +1,97 @@
+{
+  "schemaVersion": "1.0",
+  "batchId": "EVAL-VERIFY-SYNTHETIC-001",
+  "synthetic": true,
+  "description": "SYNTHETIC verification fixture checking exact par bond, zero-coupon duration, derived-yield market valuation, unit-elastic constant revenue, and invalid settlement isolation.",
+  "bonds": [
+    {
+      "bondSpec": {
+        "bondId": "EVAL-PAR-5Y",
+        "faceValue": 100.00,
+        "couponRate": 0.06,
+        "couponFrequency": "SEMI_ANNUAL",
+        "dayCountConvention": "ACT_ACT_ICMA",
+        "issueDate": "2025-01-15",
+        "datedDate": "2025-01-15",
+        "maturityDate": "2030-01-15",
+        "endOfMonth": false
+      },
+      "currency": "USD",
+      "settlementDate": "2025-07-15",
+      "yield": 0.06,
+      "targetPrice": 100.00,
+      "priceType": "CLEAN",
+      "calculations": ["PRICE", "YTM", "RISK"]
+    },
+    {
+      "bondSpec": {
+        "bondId": "EVAL-ZERO-4Y",
+        "faceValue": 1000.00,
+        "couponRate": 0,
+        "couponFrequency": "ZERO_COUPON",
+        "dayCountConvention": "THIRTY_360_US",
+        "issueDate": "2025-01-15",
+        "datedDate": "2025-01-15",
+        "maturityDate": "2029-01-15",
+        "endOfMonth": false,
+        "zeroCouponCompoundingFrequency": "ANNUAL"
+      },
+      "currency": "USD",
+      "settlementDate": "2025-01-15",
+      "yield": 0.06,
+      "calculations": ["PRICE", "RISK"]
+    },
+    {
+      "bondSpec": {
+        "bondId": "EVAL-MKT-UNIT",
+        "faceValue": 100.00,
+        "couponRate": 0.05,
+        "couponFrequency": "SEMI_ANNUAL",
+        "dayCountConvention": "THIRTY_360_US",
+        "issueDate": "2025-01-15",
+        "datedDate": "2025-01-15",
+        "maturityDate": "2028-01-15",
+        "endOfMonth": false
+      },
+      "currency": "USD",
+      "settlementDate": "2025-04-15",
+      "marketData": {
+        "snapshotId": "EVAL-SNAP-1",
+        "timestamp": "2025-04-15T10:00:00Z",
+        "bondId": "EVAL-MKT-UNIT",
+        "referenceRate": 0.04,
+        "creditSpread": 0.015,
+        "liquiditySpread": 0.005,
+        "marketPrice": 97.50,
+        "marketPriceType": "CLEAN",
+        "currency": "USD",
+        "dataSource": "SYNTHETIC_EVAL"
+      },
+      "yieldSourceMode": "DERIVED_FROM_RATE_AND_SPREADS",
+      "elasticity": {
+        "priceBasis": "CLEAN",
+        "baselinePrice": 100.00,
+        "baselineDemand": 500.00,
+        "elasticityCoefficient": -1.0,
+        "scenarioPrices": [80.00, 125.00]
+      },
+      "calculations": ["MARKET_VALUATION", "ELASTICITY"]
+    },
+    {
+      "bondSpec": {
+        "bondId": "EVAL-BAD-SETTLE",
+        "faceValue": 100.00,
+        "couponRate": 0.05,
+        "couponFrequency": "ANNUAL",
+        "dayCountConvention": "ACT_365F",
+        "issueDate": "2025-01-15",
+        "datedDate": "2025-01-15",
+        "maturityDate": "2028-01-15",
+        "endOfMonth": false
+      },
+      "settlementDate": "2028-01-15",
+      "yield": 0.05,
+      "calculations": ["PRICE"]
+    }
+  ]
+}

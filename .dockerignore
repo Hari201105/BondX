@@ -1,0 +1,8 @@
+.git/
+target/
+output/
+*.log
+.idea/
+.vscode/
+*.iml
+.DS_Store

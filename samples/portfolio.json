@@ -1,0 +1,170 @@
+{
+  "schemaVersion": "1.0",
+  "batchId": "SYNTHETIC-SAMPLE-PORTFOLIO-001",
+  "synthetic": true,
+  "description": "SYNTHETIC sample evaluation portfolio covering regular, zero-coupon, premium, discount, negative-yield, stub-period, market-valuation, elasticity-scenario, and invalid-record cases.",
+  "bonds": [
+    {
+      "bondSpec": {
+        "bondId": "SYN-REG-PAR-2030",
+        "faceValue": 100.00,
+        "couponRate": 0.05,
+        "couponFrequency": "SEMI_ANNUAL",
+        "dayCountConvention": "ACT_ACT_ICMA",
+        "issueDate": "2025-01-15",
+        "datedDate": "2025-01-15",
+        "maturityDate": "2030-01-15",
+        "endOfMonth": false
+      },
+      "currency": "USD",
+      "settlementDate": "2025-07-15",
+      "yield": 0.05,
+      "targetPrice": 100.00,
+      "priceType": "CLEAN",
+      "calculations": ["PRICE", "YTM", "RISK"]
+    },
+    {
+      "bondSpec": {
+        "bondId": "SYN-ZERO-2029",
+        "faceValue": 1000.00,
+        "couponRate": 0,
+        "couponFrequency": "ZERO_COUPON",
+        "dayCountConvention": "ACT_365F",
+        "issueDate": "2025-01-15",
+        "datedDate": "2025-01-15",
+        "maturityDate": "2029-01-15",
+        "endOfMonth": false,
+        "zeroCouponCompoundingFrequency": "SEMI_ANNUAL"
+      },
+      "currency": "USD",
+      "settlementDate": "2025-04-15",
+      "yield": 0.055,
+      "calculations": ["PRICE", "RISK"]
+    },
+    {
+      "bondSpec": {
+        "bondId": "SYN-PREM-2028",
+        "faceValue": 1000.00,
+        "couponRate": 0.08,
+        "couponFrequency": "SEMI_ANNUAL",
+        "dayCountConvention": "THIRTY_360_US",
+        "issueDate": "2025-01-15",
+        "datedDate": "2025-01-15",
+        "maturityDate": "2028-01-15",
+        "endOfMonth": false
+      },
+      "currency": "USD",
+      "settlementDate": "2025-04-15",
+      "yield": 0.0525,
+      "targetPrice": 1070.00,
+      "priceType": "CLEAN",
+      "calculations": ["PRICE", "YTM", "RISK"]
+    },
+    {
+      "bondSpec": {
+        "bondId": "SYN-DISC-2029",
+        "faceValue": 100.00,
+        "couponRate": 0.035,
+        "couponFrequency": "ANNUAL",
+        "dayCountConvention": "ACT_365F",
+        "issueDate": "2025-01-15",
+        "datedDate": "2025-01-15",
+        "maturityDate": "2029-01-15",
+        "endOfMonth": false
+      },
+      "currency": "EUR",
+      "settlementDate": "2025-05-01",
+      "yield": 0.068,
+      "targetPrice": 89.50,
+      "priceType": "CLEAN",
+      "calculations": ["PRICE", "YTM", "RISK"]
+    },
+    {
+      "bondSpec": {
+        "bondId": "SYN-NEGYLD-2028",
+        "faceValue": 100.00,
+        "couponRate": 0.01,
+        "couponFrequency": "SEMI_ANNUAL",
+        "dayCountConvention": "THIRTY_E_360",
+        "issueDate": "2025-01-15",
+        "datedDate": "2025-01-15",
+        "maturityDate": "2028-01-15",
+        "endOfMonth": false
+      },
+      "currency": "EUR",
+      "settlementDate": "2025-04-15",
+      "yield": -0.0075,
+      "calculations": ["PRICE", "RISK"]
+    },
+    {
+      "bondSpec": {
+        "bondId": "SYN-STUB-2027",
+        "faceValue": 100.00,
+        "couponRate": 0.06,
+        "couponFrequency": "SEMI_ANNUAL",
+        "dayCountConvention": "ACT_ACT_ICMA",
+        "issueDate": "2025-03-01",
+        "datedDate": "2025-03-01",
+        "maturityDate": "2027-07-15",
+        "firstCouponDate": "2025-07-15",
+        "endOfMonth": false
+      },
+      "currency": "GBP",
+      "settlementDate": "2025-05-01",
+      "yield": 0.051,
+      "calculations": ["PRICE", "RISK"]
+    },
+    {
+      "bondSpec": {
+        "bondId": "SYN-MKT-ELAST-2029",
+        "faceValue": 100.00,
+        "couponRate": 0.065,
+        "couponFrequency": "SEMI_ANNUAL",
+        "dayCountConvention": "ACT_ACT_ISDA",
+        "issueDate": "2025-01-15",
+        "datedDate": "2025-01-15",
+        "maturityDate": "2029-01-15",
+        "endOfMonth": false
+      },
+      "currency": "INR",
+      "settlementDate": "2025-04-15",
+      "marketData": {
+        "snapshotId": "SYN-SNAP-01",
+        "timestamp": "2025-04-15T09:30:00Z",
+        "bondId": "SYN-MKT-ELAST-2029",
+        "referenceRate": 0.055,
+        "creditSpread": 0.0125,
+        "liquiditySpread": 0.0025,
+        "marketPrice": 98.40,
+        "marketPriceType": "CLEAN",
+        "currency": "INR",
+        "dataSource": "SYNTHETIC_FEED"
+      },
+      "yieldSourceMode": "DERIVED_FROM_RATE_AND_SPREADS",
+      "elasticity": {
+        "priceBasis": "CLEAN",
+        "baselineYield": 0.0700,
+        "baselineDemand": 10000.00,
+        "elasticityCoefficient": -1.35,
+        "scenarioYields": [0.0600, 0.0650, 0.0700, 0.0750, 0.0800]
+      },
+      "calculations": ["MARKET_VALUATION", "RISK", "ELASTICITY"]
+    },
+    {
+      "bondSpec": {
+        "bondId": "SYN-INVALID-SPEC",
+        "faceValue": -100.00,
+        "couponRate": 0.05,
+        "couponFrequency": "SEMI_ANNUAL",
+        "dayCountConvention": "THIRTY_360_US",
+        "issueDate": "2025-01-15",
+        "datedDate": "2025-01-15",
+        "maturityDate": "2028-01-15",
+        "endOfMonth": false
+      },
+      "settlementDate": "2025-04-15",
+      "yield": 0.05,
+      "calculations": ["PRICE"]
+    }
+  ]
+}
