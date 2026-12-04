@@ -110,6 +110,14 @@ public class BatchEvaluationService {
         );
     }
 
+    /**
+     * Evaluates a single bond request through the same validation, calculation, and error
+     * classification pipeline used for batch evaluation.
+     */
+    public BondEvaluationResult evaluateSingle(BondEvaluationRequest request) {
+        return evaluateSingle(0, request);
+    }
+
     private BondEvaluationResult evaluateSingle(int index, BondEvaluationRequest req) {
         String bondId = extractBondId(req);
         try {

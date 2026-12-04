@@ -1,46 +1,37 @@
 # BondX – Yubi Engineering Campus Challenge Submission
 
-## Problem & Solution
-Fixed-income pricing requires exact decimal arithmetic, consistent day-count conventions, deterministic Yield-to-Maturity (YTM) root-finding, and resilient batch execution. BondX is a single-module **Java 21 / Spring Boot 3.4.1** high-precision bond pricing engine built with **`BigDecimal` (`DECIMAL128`)**, **`java.time`**, **`ch.obermuhlner:big-math:2.3.2`**, **Jackson**, and **Docker**, eliminating IEEE-754 `double`/`float` rounding drift across valuation, risk, and batch analytics.
+- Problem Number & Title: Problem 1 – High-Precision Bond Pricing Engine
+- Candidate Name: HARI S
+- Institution & Roll Identifier:College of Engineering Guindy, Roll no: 2023103551
+- GitHub Repository Link: `https://github.com/Hari201105/BondX`
+- Target Commit Hash: `[PENDING_FINAL_COMMIT — Branch feature/bondx-web uncommitted; base main f46cc7a]`
 
-## Architecture & Module Responsibilities
-- `domain.math` (`PrecisionPolicy`, `BigDecimalMathSupport`): Centralizes 34-digit `DECIMAL128` (`HALF_EVEN`) internal math and fractional powers without `double`/`float`.
-- `domain.model` & `domain.validation` (`BondSpec`, `CashFlow`, `CouponFrequency`, `DayCountConvention`, `PriceType`, `RiskMetrics`, `BondInputValidator`): Immutable records and strict domain validation.
-- `domain.calendar` (`DayCountCalculator` + 6 implementations): `ACT/360`, `ACT/365F`, `ACT/ACT ISDA`, `ACT/ACT ICMA`, `30/360 US`, and `30E/360`.
-- `domain.schedule` (`CashFlowScheduleGenerator`): Generates regular, end-of-month, zero-coupon, and short/long first and last stub schedules.
-- `domain.pricing` (`AccruedInterestCalculator`, `BondPricingEngine`, `YieldToMaturitySolver`, `RiskMetricsCalculator`): Discounted cash-flow valuation, YTM solving, and risk sensitivities.
-- `domain.market` (`MarketDataSnapshot`, `MarketDataValidator`, `MarketYieldCalculator`, `PriceElasticityCalculator`): Explicit direct/derived market yield valuation and isoelastic demand scenario modeling.
-- `service` & `io` (`BatchEvaluationService`, `BondXJsonMapper`, `PortfolioReader`, `ResultWriter`, `BatchCliRunner`): Non-web JSON batch CLI.
+## 1. Problem Definition
+Institutional bond pricing fails when IEEE-754 binary floating-point introduces rounding drift across compounding periods, irregular coupon stubs, or Yield-to-Maturity (YTM) root-finding. BondX solves Problem 1 by delivering deterministic, arbitrary-precision fixed-income valuation, YTM solving, analytical risk sensitivities, market-spread valuation, demand-elasticity scenario modeling, and fault-isolated batch processing via CLI, Docker, REST API, and a React analytics dashboard.
 
-## Financial Mathematics & Precision Policy
-Internal calculations execute at 34 significant digits (`MathContext.DECIMAL128`); boundary rounding (`HALF_EVEN`) applies only at outputs (`PRICE_SCALE = 6`, `YIELD_SCALE = 8`, `RISK_SCALE = 8`, `ELASTICITY_SCALE = 8`). Future cash flows (`paymentDate > settlementDate`) are discounted as $P_{\text{dirty}}(y) = \sum_i CF_i (1 + y/f)^{-k_i}$, where $k_i$ is the settlement-relative period exponent normalized by the convention's reference period, and $P_{\text{clean}} = P_{\text{dirty}} - AI$.
+## 2. Solution Approach with Use Case
+A treasury desk evaluates heterogeneous bullet portfolios (fixed-rate, zero-coupon, short/long first/last stubs, negative yields) across six day-count conventions (`ACT/360`, `ACT/365F`, `ACT/ACT ISDA`, `ACT/ACT ICMA`, `30/360 US`, `30E/360`). Internal calculations run in Java `BigDecimal` (`MathContext.DECIMAL128`, 34 digits, `HALF_EVEN`) backed by `ch.obermuhlner:big-math:2.3.2` for fractional exponents without `double`/`float`. Rounding applies only at output boundaries (`PRICE_SCALE=6`, `YIELD_SCALE=8`, `RISK_SCALE=8`, `ELASTICITY_SCALE=8`). Dirty price discounts strictly future flows (`paymentDate > settlementDate`) as $P_{\text{dirty}} = \sum_i CF_i (1+y/f)^{-k_i}$; accrued interest uses period day-count fractions; $P_{\text{clean}} = P_{\text{dirty}} - AI$.
 
-All six day-count conventions are implemented without `double` conversions: `ACT/ACT ICMA` requires explicit reference dates/frequency and partitions multi-period stubs across drift-free quasi-coupon periods; `30/360 US` implements SIA February end-of-month rules, distinguished from `30E/360`.
+`YieldToMaturitySolver` converts `CLEAN` targets to `DIRTY`, brackets inside $(-f + 10^{-9}, 100.0]$ ($1+y/f > 0$), and executes safeguarded Newton-Raphson with automatic bisection fallback whenever $|dP/dy| \le 10^{-18}$, iterates exit $(y_{\text{low}}, y_{\text{high}})$, or convergence stalls. `RiskMetricsCalculator` reuses pricing exponents ($T_i = k_i/f$) for Macaulay Duration, Modified Duration ($D_{\text{Mac}}/(1+y/f)$), positive DV01 ($P_{\text{dirty}} D_{\text{Mod}} \cdot 10^{-4}$), and Convexity ($\text{years}^2$). `MarketYieldCalculator` separates `DIRECT_MARKET_YIELD` from `DERIVED_FROM_RATE_AND_SPREADS` (`referenceRate + creditSpread + optional liquiditySpread`, preventing spread double-counting). `PriceElasticityCalculator` provides an **assumption-driven** isoelastic scenario model $Q(P)=Q_0(P/P_0)^{\varepsilon}$ with externally supplied $\varepsilon$ (no empirical demand estimation).
 
-`YieldToMaturitySolver` converts `CLEAN` targets to `DIRTY` via accrued interest, brackets roots strictly inside $(-f + 10^{-9}, 100.0]$ (`1 + y/f > 0`), and supports bisection plus safeguarded Newton-Raphson with automatic bisection fallback. `RiskMetricsCalculator` computes Macaulay Duration ($T_i = k_i/f$ years), Modified Duration ($D_{\text{Mac}}/(1+y/f)$), positive DV01 ($P_{\text{dirty}} \cdot D_{\text{Mod}} \cdot 10^{-4}$ for a +1 bp yield rise), and Convexity ($\text{years}^2$).
+## 3. User Interface Design
+The Vite/React/TypeScript dashboard (`frontend/`) preserves financial precision end-to-end: inputs remain decimal strings and Axios communicates via `lossless-json` (`LosslessNumber`/`parse`) so browser `JSON.parse()` never truncates decimals. Views cover **Overview** (currency-separated dirty totals without FX conversion, unweighted average yield with stated formula), **Portfolio** (JSON upload, sequential/parallel toggle, filter/sort table, exact JSON export), **Bond Calculator**, **Market Analysis** (spread valuation and elasticity scenarios), and **Risk Analytics** (backend-revalued `-200/+200 bps` yield-shock curves; `Recharts` converts coordinates to `Number` strictly for rendering).
 
-## Market Data & Elasticity Assumptions
-`MarketYieldCalculator` distinguishes `DIRECT_MARKET_YIELD` (uses `marketYield` directly without double-counting spreads) from `DERIVED_FROM_RATE_AND_SPREADS` (`referenceRate + creditSpread + optional liquiditySpread`). Absent optional fields remain `null` rather than substituting zero. Valuation uses a **flat yield input** per bond rather than a multi-tenor yield curve.
+## 4. System Architecture & Technical Approach
+BondX enforces strict layering: `domain.*` (`math`, `model`, `calendar`, `schedule`, `validation`, `pricing`, `market`), stateless `BatchEvaluationService`, `io` (`BatchCliRunner`, `BondXJsonMapper` with `USE_BIG_DECIMAL_FOR_FLOATS` and `WRITE_BIGDECIMAL_AS_PLAIN`), and `api` (`/api/v1/health`, `/portfolio/evaluate`, `/bonds/evaluate`, `/bonds/price`, `/ytm`, `/risk`, `/market-valuation`, `/elasticity`). `BondXApplication` defaults to non-web CLI mode (`WebApplicationType.NONE`) preserving exit codes (`0`/`1`/`2`), while `--server` or profile `web` starts stateless Tomcat (`WebApplicationType.SERVLET`, CORS allowlisted for localhost Vite/React origins, no database).
 
-`PriceElasticityCalculator` evaluates $Q(P) = Q_0 (P / P_0)^{\varepsilon}$ and revenue ($P \times Q$) on one consistent `PriceType` basis (`CLEAN` or `DIRTY`). This is an **assumption-driven scenario model** using an externally supplied $\varepsilon$ coefficient—not an empirically trained historical demand model.
+## 5. Invariants, Concurrency & Edge Conditions
+Invariants enforced via `BondInputValidator` and `MarketDataValidator` include `Dirty == Clean + Accrued`, `1 + y/f > 0`, `settlementDate < maturityDate`, zero `0` vs. `null` spread distinction, and non-clamped ICMA anchor periods (`ActualActualIcma`). Batch mode isolates invalid bonds (`RecordStatus.FAILED` with typed `BatchErrorCode`), preserves all duplicate `bondId` records in input order (`duplicateBondIds`), and maps single-bond REST failures cleanly (`400` malformed/structural, `422` domain, `500` unexpected). Sequential and `--parallel true` streams (`IntStream.range(...).parallel()`) share no mutable state and produce byte-for-byte identical JSON outputs.
 
-## Validation, Determinism & Error Handling
-Invalid bond specs, settlement dates (`>= maturityDate`), yields (`1 + y/f <= 0`), negative spreads, or invalid ISO-4217 currencies raise `BondValidationException`. In batch mode, invalid records never halt valid records; failures are isolated with `status: "FAILED"` and stable codes (`INVALID_BOND_SPEC`, `INVALID_SETTLEMENT_DATE`, `INVALID_MARKET_DATA`, `INVALID_YIELD`, `INVALID_PRICE`, `CALCULATION_ERROR`, `UNSUPPORTED_REQUEST`). Duplicate `bondId` entries are all evaluated in exact input order and flagged in `duplicateBondIds`. Sequential and `--parallel true` modes produce byte-for-byte identical JSON results on 10,000-bond batches (excluding timestamp/duration metadata).
+## 6. Empirical Benchmarks & Performance Metrics
+Measured on Windows (`NT 10.0.26200.0`, `Java 21.0.12`, 12 logical cores) via `BatchPerformanceBenchmarkTest` after 50-bond warmup (`PRICE + YTM + RISK` per synthetic 2–9y bond):
+- **100 bonds:** `310.12 ms` seq (`322.5/s`) | `102.21 ms` par (`978.3/s`) | `48.05 MB` heap delta
+- **1,000 bonds:** `2,264.49 ms` seq (`441.6/s`) | `846.50 ms` par (`1,181.3/s`) | `62.62 MB` heap delta
+- **10,000 bonds:** `21,390.50 ms` seq (`467.5/s`) | `7,546.10 ms` par (`1,325.2/s`) | `124.32 MB` heap delta
+Verified 10,000-bond sequential vs. parallel JSON byte-for-byte equality (`123/123` JUnit tests + `1/1` frontend unit test pass).
 
-## Benchmark Results
-Measured on Windows (Java `21.0.12`, 12 logical cores) after 50-bond warmup (`PRICE` + `YTM` + `RISK` per synthetic bond):
-- **100 bonds:** `290.88 ms` seq (`343.8/s`) | `88.07 ms` par (`1,135.4/s`)
-- **1,000 bonds:** `2,702.66 ms` seq (`370.0/s`) | `916.23 ms` par (`1,091.4/s`)
-- **10,000 bonds:** `46,409.18 ms` seq (`215.5/s`) | `9,266.39 ms` par (`1,079.2/s`)
+## 7. Trade-Off Analysis & Scalability Limits
+Using `DECIMAL128` + `big-math` over `double` trades raw CPU speed for audit-grade financial accuracy. At 10× scale (100k+ bonds/batch), **proposed** bottlenecks are in-memory `List<BondEvaluationRequest>` JSON deserialization (`~124 MB` at 10k) and repeated `CashFlowScheduleGenerator` allocations per YTM/risk pass. Realistic **proposed** mitigations: streaming Jackson `JsonParser` / NDJSON batch processing, per-spec schedule/exponent caching during multi-metric passes, and horizontal stateless REST replicas.
 
-Single-machine measurements demonstrate local throughput only and are not cross-hardware guarantees.
-
-## Trade-Offs & Limitations
-- Flat yield discounting (no multi-tenor curve bootstrap/interpolation).
-- Calendar `LocalDate` schedules without country holiday shifting.
-- JSON batch I/O loads portfolios in memory (no streaming parser or CSV adapter yet).
-
-## Build & Run
-- **Maven Tests:** `.\mvnw.cmd clean test` (108 JUnit 5 tests)
-- **Windows One-Command Sample:** `.\run-bondx.ps1 --sample`
-- **Docker One-Command Sample:** `docker build -t bondx:1.0.0 . && docker run --rm bondx:1.0.0`
+## 8. AI Assistance Audit Log
+ChatGPT and Antigravity assisted with architecture drafting, JUnit/REST/React scaffolding, and documentation. Human review verified every formula, boundary scale, and verification run, catching genuine AI flaws including `ActualActualIcma` stub date drift, `List.copyOf` null masking, `BondRestControllerTest` JDK 21 agent attach hang and `JsonNode` scale stripping, and cross-currency dirty sum mixing in `OverviewPage` (detailed in `AI_AUDIT_LOG.md`).
