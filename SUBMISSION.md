@@ -4,7 +4,7 @@
 - Candidate Name: HARI S
 - Institution & Roll Identifier:College of Engineering Guindy, Roll no: 2023103551
 - GitHub Repository Link: `https://github.com/Hari201105/BondX`
-- Target Commit Hash: `[PENDING_FINAL_COMMIT — Branch feature/bondx-web uncommitted; base main f46cc7a]`
+- Target Commit Hash: `c1832e98eea627dc0feeec31f2db41e6e37c4f9c`
 
 ## 1. Problem Definition
 Institutional bond pricing fails when IEEE-754 binary floating-point introduces rounding drift across compounding periods, irregular coupon stubs, or Yield-to-Maturity (YTM) root-finding. BondX solves Problem 1 by delivering deterministic, arbitrary-precision fixed-income valuation, YTM solving, analytical risk sensitivities, market-spread valuation, demand-elasticity scenario modeling, and fault-isolated batch processing via CLI, Docker, REST API, and a React analytics dashboard.
